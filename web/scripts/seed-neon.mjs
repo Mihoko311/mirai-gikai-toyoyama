@@ -47,6 +47,21 @@ for (const c of seed.councilors) {
     values (${c.seat_number},${c.name},${c.role},${c.faction},${c.source_url})
     on conflict (seat_number) do update set name=excluded.name,role=excluded.role,faction=excluded.faction,source_url=excluded.source_url`;
 }
+
+// seedから削除された行（公式資料で確認できない議案など）をDBからも取り除く。
+await sql.query("delete from bill_contents where not (bill_id = any($1::text[]))", [
+  seed.bills.map((b) => b.id),
+]);
+await sql.query("delete from bills where not (id = any($1::text[]))", [
+  seed.bills.map((b) => b.id),
+]);
+await sql.query(
+  "delete from general_questions where not ((session_id || ':' || sort_order::text) = any($1::text[]))",
+  [seed.general_questions.map((q) => `${q.session_id}:${q.sort_order}`)],
+);
+await sql.query("delete from councilors where not (seat_number = any($1::int[]))", [
+  seed.councilors.map((c) => c.seat_number),
+]);
 console.log(
   `seeded sessions=${seed.sessions.length} bills=${seed.bills.length} questions=${seed.general_questions.length} councilors=${seed.councilors.length}`,
 );

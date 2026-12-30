@@ -46,7 +46,7 @@ export default async function HomePage() {
         <ul className="councilors">
           {data.councilors.map((c) => (
             <li key={c.seat_number}>
-              {c.name}
+              議席番号{c.seat_number}番 {c.name}
               {c.role ? `（${c.role}）` : ""}
             </li>
           ))}
